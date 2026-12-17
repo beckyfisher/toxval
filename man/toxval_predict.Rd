@@ -228,7 +228,10 @@ hurdle family and \code{"zi"} for a zero-inflated family.}
 \value{
 A \link{toxval_pred} object. Its \code{threshold} contains the \code{nec} or
 \code{e} parameter per realisation for a threshold fit, aligned with \code{curves};
-it is \code{NULL} when the fit has no threshold parameter.
+it is \code{NULL} when the fit has no threshold parameter. A model set uses
+\code{NA} for realisations drawn from equations without a threshold. A \code{drc}
+NEC equation with an unidentifiable threshold uses \code{NaN}, which \code{\link[=nec]{nec()}}
+refuses.
 }
 \description{
 Evaluates a fitted concentration-response model over a grid of predictor
@@ -382,6 +385,8 @@ Largest-remainder rounding makes the counts sum to \code{n_boot}; a fit with no
 allocated realisations remains in \code{meta$model_weights}.
 \code{meta$draw_model} identifies the source of each realisation. A single
 seeded RNG stream gives reproducible independent draws across fits.
+An NEC fit whose threshold parameter cannot be identified has \code{NaN} in
+its aligned threshold entries; \code{\link[=nec]{nec()}} refuses that set.
 \code{nsec()} defaults to \code{anchor = "model"} for this input; explicit
 \code{anchor = "component"} uses \code{n_boot} bootstrap controls from each fit.
 \code{type = "relative"} requires an asymptote from every fit. Functions

@@ -51,7 +51,10 @@
 #'
 #' @return A [toxval_pred] object. Its `threshold` contains the `nec` or
 #'   `e` parameter per realisation for a threshold fit, aligned with `curves`;
-#'   it is `NULL` when the fit has no threshold parameter.
+#'   it is `NULL` when the fit has no threshold parameter. A model set uses
+#'   `NA` for realisations drawn from equations without a threshold. A `drc`
+#'   NEC equation with an unidentifiable threshold uses `NaN`, which [nec()]
+#'   refuses.
 #' @order 1
 #'
 #' @examplesIf requireNamespace("drc", quietly = TRUE)
@@ -1059,6 +1062,26 @@ toxval_predict.bayesmanecfit <- function(
     curves = list(curve),
     keys = group_keys(),
     x_vec = unmark_prediction_grid(x_vec),
+    threshold = list(unlist(
+      lapply(model_set, function(m) {
+        selected <- index$rows[[m]]
+        if (!length(selected)) {
+          return(numeric())
+        }
+        value <- bnec_threshold(
+          mod_fits[[m]],
+          newdata,
+          x_vec,
+          if (is.null(object$re_formula)) NA else object$re_formula
+        )
+        if (is.null(value)) {
+          rep(NA_real_, length(selected))
+        } else {
+          value[[1]][selected]
+        }
+      }),
+      use.names = FALSE
+    )),
     asymptote = list(asymptote),
     meta = build_meta(
       object = object,
